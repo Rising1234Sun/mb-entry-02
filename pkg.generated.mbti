@@ -2,6 +2,8 @@
 package "Rising1234Sun/turnscore"
 
 // Values
+pub fn best_pairs(Array[Array[Int64]]) -> Result[Array[(Int32, Int32)], Issue]
+
 pub fn normalize(Array[Turn]) -> Result[Array[Turn], Issue]
 
 // Errors
@@ -11,6 +13,7 @@ pub fn normalize(Array[Turn]) -> Result[Array[Turn], Issue]
 pub(all) enum Issue {
   InvalidTurn(Int32)
   TooManySpeakers
+  BadMatrix
 }
 
 #derive(Eq)

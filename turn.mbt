@@ -12,6 +12,7 @@ pub(all) struct Turn {
 pub(all) enum Issue {
   InvalidTurn(Int32)
   TooManySpeakers
+  BadMatrix
 }
 
 ///|
