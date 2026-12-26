@@ -4,6 +4,8 @@ package "Rising1234Sun/turnscore"
 // Values
 pub fn best_pairs(Array[Array[Int64]]) -> Result[Array[(Int32, Int32)], Issue]
 
+pub fn evaluation_windows(Array[Turn], Array[Span], collar? : Int64) -> Result[Array[Span], Issue]
+
 pub fn normalize(Array[Turn]) -> Result[Array[Turn], Issue]
 
 // Errors
@@ -14,6 +16,14 @@ pub(all) enum Issue {
   InvalidTurn(Int32)
   TooManySpeakers
   BadMatrix
+  BadSpan(Int32)
+  BadCollar
+}
+
+#derive(Eq)
+pub(all) struct Span {
+  start : Int64
+  stop : Int64
 }
 
 #derive(Eq)
