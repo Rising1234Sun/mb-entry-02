@@ -1,0 +1,5 @@
+import {
+  "Rising1234Sun/turnscore",
+}
+
+pkgtype(kind: "executable")
