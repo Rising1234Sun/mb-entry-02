@@ -10,9 +10,21 @@ pub fn normalize(Array[Turn]) -> Result[Array[Turn], Issue]
 
 pub fn overlap(Array[Turn], Array[Turn], Array[Span], collar? : Int64, skip_overlap? : Bool) -> Result[Overlap, Issue]
 
+pub fn score(Array[Turn], Array[Turn], Array[Span], collar? : Int64, skip_overlap? : Bool) -> Result[Report, Issue]
+
 // Errors
 
 // Types and methods
+#derive(Eq)
+pub(all) struct Fault {
+  span : Span
+  refs : Array[String]
+  hyps : Array[String]
+  missed : Int32
+  false_alarm : Int32
+  confusion : Int32
+}
+
 #derive(Eq)
 pub(all) enum Issue {
   InvalidTurn(Int32)
@@ -30,10 +42,26 @@ pub(all) struct Overlap {
 }
 
 #derive(Eq)
+pub(all) struct Report {
+  mapping : Array[(String, String)]
+  totals : Totals
+  faults : Array[Fault]
+}
+
+#derive(Eq)
 pub(all) struct Span {
   start : Int64
   stop : Int64
 }
+
+#derive(Eq)
+pub(all) struct Totals {
+  reference : Int64
+  missed : Int64
+  false_alarm : Int64
+  confusion : Int64
+}
+pub fn Totals::der(Self) -> Double?
 
 #derive(Eq)
 pub(all) struct Turn {
