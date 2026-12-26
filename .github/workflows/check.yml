@@ -5,17 +5,37 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
-        with:
-          version: '1.0.0-rc3+59b6157b9'
+      - name: 准备并校验 MoonBit 1.0.0-rc3
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          version='1.0.0-rc3%2B59b6157b9'
+          base='https://cli.moonbitlang.com'
+          curl --retry 3 -fsSL "$base/binaries/$version/moonbit-linux-x86_64.tar.gz" -o sdk.tgz
+          curl --retry 3 -fsSL "$base/cores/core-$version.tar.gz" -o core.tgz
+          echo '578dae6dfa7abb5d2a3e7c5072457daeacfeb0ae025623a987a576d43cc10e74  sdk.tgz' | sha256sum -c -
+          echo '29b5deb23d0deee17dfac59f71a68e74df41d5c6fc3a94a8029a50404c88c5e8  core.tgz' | sha256sum -c -
+          mkdir -p sdk/lib
+          tar xzf sdk.tgz -C sdk
+          tar xzf core.tgz -C sdk/lib
+          chmod +x sdk/bin/* sdk/bin/internal/tcc
+          ln -sfn moon sdk/bin/moonx
+          export MOON_HOME="$RUNNER_TEMP/sdk"
+          export PATH="$MOON_HOME/bin:$PATH"
+          moon -C "$MOON_HOME/lib/core" bundle --warn-list -a --all
+          echo "MOON_HOME=$MOON_HOME" >> "$GITHUB_ENV"
+          echo "$MOON_HOME/bin" >> "$GITHUB_PATH"
       - run: moon version --all
       - run: moon fmt && git diff --exit-code
       - run: moon check --target all --deny-warn
       - run: moon build --target all
       - run: moon test --target all
+      - run: moon test --target all --release
       - run: moon run cmd/main
       - run: moon info && git diff --exit-code
