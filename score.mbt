@@ -15,7 +15,11 @@ pub fn Totals::der(self : Totals) -> Double? {
     return None
   }
   Some(
-    (self.missed + self.false_alarm + self.confusion).to_double() /
+    (
+      self.missed.to_double() +
+      self.false_alarm.to_double() +
+      self.confusion.to_double()
+    ) /
     self.reference.to_double(),
   )
 }
