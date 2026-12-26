@@ -15,6 +15,7 @@ pub(all) enum Issue {
   BadMatrix
   BadSpan(Int32)
   BadCollar
+  BadTotals(Int32)
 }
 
 ///|

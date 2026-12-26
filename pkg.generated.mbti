@@ -10,6 +10,8 @@ pub fn normalize(Array[Turn]) -> Result[Array[Turn], Issue]
 
 pub fn overlap(Array[Turn], Array[Turn], Array[Span], collar? : Int64, skip_overlap? : Bool) -> Result[Overlap, Issue]
 
+pub fn pool(Array[Totals]) -> Result[Totals, Issue]
+
 pub fn score(Array[Turn], Array[Turn], Array[Span], collar? : Int64, skip_overlap? : Bool) -> Result[Report, Issue]
 
 // Errors
@@ -32,6 +34,7 @@ pub(all) enum Issue {
   BadMatrix
   BadSpan(Int32)
   BadCollar
+  BadTotals(Int32)
 }
 
 #derive(Eq)
