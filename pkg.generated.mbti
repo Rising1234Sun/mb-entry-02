@@ -1,0 +1,25 @@
+// Generated file, DON'T EDIT IT
+package "Rising1234Sun/turnscore"
+
+// Values
+pub fn normalize(Array[Turn]) -> Result[Array[Turn], Issue]
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+pub(all) enum Issue {
+  InvalidTurn(Int32)
+  TooManySpeakers
+}
+
+#derive(Eq)
+pub(all) struct Turn {
+  speaker : String
+  start : Int64
+  stop : Int64
+}
+
+// Type aliases
+
+// Traits

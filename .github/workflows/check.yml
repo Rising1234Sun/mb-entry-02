@@ -1,0 +1,21 @@
+name: check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+        with:
+          version: '1.0.0-rc3+59b6157b9'
+      - run: moon version --all
+      - run: moon fmt && git diff --exit-code
+      - run: moon check --target all --deny-warn
+      - run: moon build --target all
+      - run: moon test --target all
+      - run: moon run cmd/main
+      - run: moon info && git diff --exit-code
