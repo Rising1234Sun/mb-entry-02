@@ -8,6 +8,8 @@ pub fn evaluation_windows(Array[Turn], Array[Span], collar? : Int64) -> Result[A
 
 pub fn normalize(Array[Turn]) -> Result[Array[Turn], Issue]
 
+pub fn overlap(Array[Turn], Array[Turn], Array[Span], collar? : Int64, skip_overlap? : Bool) -> Result[Overlap, Issue]
+
 // Errors
 
 // Types and methods
@@ -18,6 +20,13 @@ pub(all) enum Issue {
   BadMatrix
   BadSpan(Int32)
   BadCollar
+}
+
+#derive(Eq)
+pub(all) struct Overlap {
+  reference : Array[String]
+  hypothesis : Array[String]
+  weights : Array[Array[Int64]]
 }
 
 #derive(Eq)
