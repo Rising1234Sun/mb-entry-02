@@ -50,6 +50,14 @@ pub(all) struct Report {
   totals : Totals
   faults : Array[Fault]
 }
+pub fn Report::review(Self, gap? : Int64) -> Array[Review]
+
+#derive(Eq)
+pub(all) struct Review {
+  span : Span
+  total : Int64
+  count : Int32
+}
 
 #derive(Eq)
 pub(all) struct Span {
