@@ -2,6 +2,10 @@
 
 纯 MoonBit 的说话人分段评估库。把人工标注和机器给出的发言区间放到同一时间轴上，回答三个问题：哪两组标签代表同一个人、错了多少人时长、应该先复听哪一段。适合比较会议模型、复核客服录音标注、批量评估访谈数据。只接收区间与标签，不读取声音、不识别身份。
 
+[Mooncakes 0.2.0](https://mooncakes.io/docs/Rising1234Sun/turnscore) · [同版本源码与完整样例](https://github.com/Rising1234Sun/mb-entry-02/tree/v0.2.0)
+
+以下演示命令在本模块根目录运行。要在自己的项目中引入库，请看下方的“最小调用”。
+
 ## 直接核对多份 RTTM 标注
 
 假设一场会议有 5 秒参考语音，系统漏了开头 1 秒。只看这场会议，错误率为 20%。另一段录音没有人说话，系统却报告了 1 秒发言。把两份录音放在一起，正确的总错误率是 (1 + 1) / 5 = 40%。
@@ -12,7 +16,7 @@
 moon run cmd/main -- --rttm "$(cat examples/reference.rttm)" "$(cat examples/hypothesis.rttm)" "$(cat examples/regions.uem)"
 ```
 
-程序依次读取[人工标注](examples/reference.rttm)、[待测标注](examples/hypothesis.rttm)和[评估窗口](examples/regions.uem)的文本。查看 `recordings` 可以定位具体错误，`pooled.der` 为 0.4。静音段的 `der` 为 `null`，误报时长仍计入汇总。
+程序依次读取[人工标注](https://github.com/Rising1234Sun/mb-entry-02/blob/v0.2.0/examples/reference.rttm)、[待测标注](https://github.com/Rising1234Sun/mb-entry-02/blob/v0.2.0/examples/hypothesis.rttm)和[评估窗口](https://github.com/Rising1234Sun/mb-entry-02/blob/v0.2.0/examples/regions.uem)的文本。查看 `recordings` 可以定位具体错误，`pooled.der` 为 0.4。静音段的 `der` 为 `null`，误报时长仍计入汇总。
 
 | 文件 | 解析口径 |
 | --- | --- |
@@ -57,11 +61,11 @@ moon run cmd/main
 
 两人同时发言时，参考标注和系统结果对重叠时间的判断可能不同。在“忽略参考重叠”用例里，排除参考重叠后，仍有 11 个刻度的参考人时长，漏检占 2 个刻度，误报占 1 个刻度，身份混淆为零。
 
-在仓库根目录运行 `moon test usage_test.mbt`，核对[输入和预期结果](usage_test.mbt)。该文件包含三个用例。
+在仓库根目录运行 `moon test usage_test.mbt`，核对[输入和预期结果](https://github.com/Rising1234Sun/mb-entry-02/blob/v0.2.0/usage_test.mbt)。该文件包含三个用例。
 
 ## 最小调用
 
-已在 [Mooncakes](https://mooncakes.io/docs/Rising1234Sun/turnscore) 发布 `0.1.0`。在使用方项目根目录运行 `moon add Rising1234Sun/turnscore`，使用方在 moon.pkg 的 import 中加入 `"Rising1234Sun/turnscore"`。示例对已知输入解包，外部数据请处理 Issue。
+在使用方项目根目录执行 `moon add Rising1234Sun/turnscore@0.2.0`，然后在 `moon.pkg` 的 import 列表中加入 `"Rising1234Sun/turnscore"`。示例直接解包已知输入，处理外部数据时请检查 `Issue`。
 
 ```mbt check
 test {
@@ -93,6 +97,6 @@ test {
 
 RTTM 和 UEM 字段顺序参考 [dscore 的格式说明](https://github.com/nryant/dscore#v-file-formats)（[BSD-2-Clause](https://github.com/nryant/dscore/blob/master/LICENSE)）。本示例单独按文件与声道分组，解析与汇总逻辑均由 MoonBit 实现，未引入该工具代码。
 
-[pyannote.metrics](https://github.com/pyannote/pyannote-metrics) 采用 [MIT 许可](https://github.com/pyannote/pyannote-metrics/blob/main/LICENSE)。本库参考其[说话人分段评估定义](https://pyannote.github.io/pyannote-metrics/reference.html)，并用它独立核对评分。turnscore 的 MoonBit 代码独立实现，采用 [Apache-2.0](LICENSE)，未移植或捆绑该项目的源码，运行时无需 Python。
+[pyannote.metrics](https://github.com/pyannote/pyannote-metrics) 采用 [MIT 许可](https://github.com/pyannote/pyannote-metrics/blob/main/LICENSE)。本库参考其[说话人分段评估定义](https://pyannote.github.io/pyannote-metrics/reference.html)，并用它独立核对评分。turnscore 的 MoonBit 代码独立实现，采用 [Apache-2.0](https://github.com/Rising1234Sun/mb-entry-02/blob/v0.2.0/LICENSE)，未移植或捆绑该项目的源码，运行时无需 Python。
 
 对照两个工具时应统一时间单位、计分窗口和重叠策略。以毫秒为单位，turnscore 的 `collar=125L` 从参考边界左右各排除 125 毫秒，对应 pyannote.metrics 4.3.0 的总宽度 250 毫秒。使用该版本对照 320 组合成标注，参考人时长、漏检、误报和混淆共 1,280 个时长分量均一致。对照仅覆盖所测标注，不衡量真实录音的识别准确率。
