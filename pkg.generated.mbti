@@ -51,6 +51,7 @@ pub(all) struct Report {
   faults : Array[Fault]
 }
 pub fn Report::review(Self, gap? : Int64) -> Array[Review]
+pub fn Report::review_checked(Self, gap~ : Int64) -> Array[Review]?
 
 #derive(Eq)
 pub(all) struct Review {

@@ -81,7 +81,7 @@ fn score_files(
       micros(w[3]) is Some(b) &&
       a < b else {
       return Err(
-        "UEM 第 \{line} 行须提供文件、声道、开始秒和结束秒，且开始早于结束",
+        "UEM 第 \{line} 行需四列，开始秒必须早于结束秒，小数最多六位，注释须独占一行",
       )
     }
     let key = (w[0], w[1])
@@ -109,7 +109,7 @@ fn score_files(
       }
       guard w.length() == 10 && w[0] == "SPEAKER" && w[7] != "<NA>" else {
         return Err(
-          "\{name} RTTM 第 \{line} 行需要十列 SPEAKER 标注和有效的说话人标签",
+          "\{name} RTTM 第 \{line} 行需要十列 SPEAKER 标注和有效的说话人标签，注释须独占一行",
         )
       }
       guard channels.get((w[1], w[2])) is Some(group) else {
@@ -122,7 +122,7 @@ fn score_files(
         dt > 0L &&
         a + dt <= 1000000000000L else {
         return Err(
-          "\{name} RTTM 第 \{line} 行的开始秒或持续秒数无效",
+          "\{name} RTTM 第 \{line} 行的开始秒或持续秒数无效，持续时间须为正，小数最多六位，结束不超过 1000000 秒",
         )
       }
       let turns = if side == 0 { group.reference } else { group.hypothesis }
@@ -144,7 +144,7 @@ fn score_files(
     reports.push({
       "file": Json(key.0),
       "channel": Json(key.1),
-      "result": report_json(result, 0L),
+      "result": report_json(result, result.review()),
     })
   }
   guard @turnscore.pool(totals) is Ok(total) else {

@@ -16,6 +16,33 @@ fn turns(rows : Array[(String, Int64, Int64)]) -> Array[@turnscore.Turn] {
 }
 
 ///|
+fn decimal_stamp(value : Json) -> Bool {
+  value is String(s) && !s.is_empty() && s.iter().all(c => c.is_ascii_digit())
+}
+
+///|
+/// 标签可以是任意合法名称，只限制起止时刻。结构和数值上界仍由解码及评分层检查。
+fn decimal_fields(key : String, value : Json) -> Bool {
+  match key {
+    "skip_overlap" => true
+    "gap" | "collar" => decimal_stamp(value)
+    _ => {
+      guard value is Array(rows) else { return false }
+      let start = if key == "windows" { 0 } else { 1 }
+      for row in rows {
+        guard row is Array(cols) &&
+          cols.length() == start + 2 &&
+          decimal_stamp(cols[start]) &&
+          decimal_stamp(cols[start + 1]) else {
+          return false
+        }
+      }
+      true
+    }
+  }
+}
+
+///|
 fn score_recording(text : String) -> Result[Json, String] {
   let input = @json.parse(text, reject_duplicate_keys=true) catch {
     _ => return Err("JSON 格式错误或键名重复")
@@ -36,6 +63,14 @@ fn score_recording(text : String) -> Result[Json, String] {
     if v is Null {
       return Err("字段 \{key} 不能为 null")
     }
+    if key == "gap" && v is String(s) && s[:].has_prefix("-") {
+      return Err("合并间隔 gap 不能为负")
+    }
+    if !decimal_fields(key, v) {
+      return Err(
+        "请检查 \{key} 的列数与时间，时间必须是只含 0 至 9 的非空十进制字符串",
+      )
+    }
   }
   let clip : Recording = @json.from_json(input) catch {
     _ =>
@@ -44,9 +79,6 @@ fn score_recording(text : String) -> Result[Json, String] {
       )
   }
   let gap = clip.gap.unwrap_or(0L)
-  if gap < 0L {
-    return Err("合并间隔 gap 不能为负")
-  }
   let reference = turns(clip.reference)
   let hypothesis = turns(clip.hypothesis)
   let windows : Array[@turnscore.Span] = clip.windows.map(w => {
@@ -76,13 +108,19 @@ fn score_recording(text : String) -> Result[Json, String] {
     Err(BadMatrix | BadTotals(_)) =>
       return Err("无法计算标签映射或汇总时长")
   }
-  Ok(report_json(report, gap))
+  guard report.review_checked(gap~) is Some(items) else {
+    return Err("合并间隔 gap 不能为负")
+  }
+  Ok(report_json(report, items))
 }
 
 ///|
-fn report_json(report : @turnscore.Report, gap : Int64) -> Json {
+fn report_json(
+  report : @turnscore.Report,
+  items : Array[@turnscore.Review],
+) -> Json {
   let review : Array[Json] = []
-  for item in report.review(gap~) {
+  for item in items {
     review.push({
       "start": Json(item.span.start),
       "stop": Json(item.span.stop),

@@ -8,7 +8,18 @@ pub(all) struct Review {
 }
 
 ///|
+/// 校验外部传入的合并间隔。负数返回 None，合法的空清单返回 Some([])。
+pub fn Report::review_checked(self : Report, gap~ : Int64) -> Array[Review]? {
+  if gap < 0L {
+    None
+  } else {
+    Some(self.review(gap~))
+  }
+}
+
+///|
 /// 将相邻的异常按给定间隔合并，再按误差总时长倒序排列；合并时不把正确的间隔计入错误。
+/// 保留旧版负间隔表示逐段列出的语义。校验用户输入时用 review_checked。
 pub fn Report::review(self : Report, gap~ : Int64 = 0L) -> Array[Review] {
   let out : Array[Review] = []
   for fault in self.faults {
@@ -16,7 +27,7 @@ pub fn Report::review(self : Report, gap~ : Int64 = 0L) -> Array[Review] {
     let total = (span.stop - span.start) *
       (fault.confusion + fault.false_alarm + fault.missed).to_int64()
     let k = out.length() - 1
-    if k >= 0 && span.start - out[k].span.stop <= gap {
+    if gap >= 0L && k >= 0 && span.start - out[k].span.stop <= gap {
       let prev = out[k]
       out[k] = {
         span: { start: prev.span.start, stop: span.stop, },
