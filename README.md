@@ -66,4 +66,10 @@ test {
 
 覆盖 600 组小矩阵全排列对比、1,200 组按单刻度枚举的三人录音、静音、重叠和非连续区间。设边界数为 E、说话人数上限为 K，排序 O(E log E)，最坏累积 O(EK²)，全局匹配 O(K³)。保留有错误的区间与标签，长录音宜按文件处理。
 
-评估定义参考 [pyannote.metrics](https://pyannote.github.io/pyannote-metrics/reference.html)。本库直接消费内存中的区间，未实现音频模型或 RTTM 文件解析。对比第三方分数前，须统一时间单位、边界宽度、重叠策略和评分范围。代码独立实现，Apache-2.0。
+本库直接消费内存中的区间，未实现音频模型或 RTTM 文件解析。
+
+## 参考范围与许可
+
+[pyannote.metrics](https://github.com/pyannote/pyannote-metrics) 采用 [MIT 许可](https://github.com/pyannote/pyannote-metrics/blob/main/LICENSE)。本库参考其[说话人分段评估定义](https://pyannote.github.io/pyannote-metrics/reference.html)，并用它独立核对评分。turnscore 的 MoonBit 代码独立实现，采用 [Apache-2.0](LICENSE)，未移植或捆绑该项目的源码，运行时无需 Python。
+
+对照两个工具时应统一时间单位、计分窗口和重叠策略。以毫秒为单位，turnscore 的 `collar=125L` 从参考边界左右各排除 125 毫秒，对应 pyannote.metrics 4.3.0 的总宽度 250 毫秒。使用该版本对照 320 组合成标注，参考人时长、漏检、误报和混淆共 1,280 个时长分量均一致。对照仅覆盖所测标注，不衡量真实录音的识别准确率。
