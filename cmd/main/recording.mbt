@@ -76,6 +76,11 @@ fn score_recording(text : String) -> Result[Json, String] {
     Err(BadMatrix | BadTotals(_)) =>
       return Err("无法计算标签映射或汇总时长")
   }
+  Ok(report_json(report, gap))
+}
+
+///|
+fn report_json(report : @turnscore.Report, gap : Int64) -> Json {
   let review : Array[Json] = []
   for item in report.review(gap~) {
     review.push({
@@ -85,19 +90,24 @@ fn score_recording(text : String) -> Result[Json, String] {
       "segments": Json(item.count),
     })
   }
-  let t = report.totals
+  let stats = totals_json(report.totals)
+  stats["mapping"] = Json(report.mapping)
+  stats["review"] = Json(review)
+  Json(stats)
+}
+
+///|
+fn totals_json(t : @turnscore.Totals) -> Map[String, Json] {
   // 对外约定 der 是数值或 null，静音样本不参与除法。
   let ratio = match t.der() {
     Some(d) => Json(d)
     None => @json.null
   }
-  Ok({
-    "mapping": Json(report.mapping),
+  {
     "reference": Json(t.reference),
     "missed": Json(t.missed),
     "false_alarm": Json(t.false_alarm),
     "confusion": Json(t.confusion),
     "der": ratio,
-    "review": Json(review),
-  })
+  }
 }

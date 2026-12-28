@@ -13,7 +13,15 @@ fn main {
   if args.length() <= ArgStart {
     return demo()
   }
-  let answer = if args.length() == ArgStart + 1 {
+  let answer = if args[ArgStart] == "--rttm" {
+    if args.length() == ArgStart + 4 {
+      score_files(args[ArgStart + 1], args[ArgStart + 2], args[ArgStart + 3])
+    } else {
+      Err(
+        "请在 --rttm 后依次传入参考标注、系统标注和 UEM 评估范围的文本",
+      )
+    }
+  } else if args.length() == ArgStart + 1 {
     score_recording(args[ArgStart])
   } else {
     Err("请传入一个 JSON 对象，用单引号包住整个参数")

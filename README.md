@@ -2,6 +2,27 @@
 
 纯 MoonBit 的说话人分段评估库。把人工标注和机器给出的发言区间放到同一时间轴上，回答三个问题：哪两组标签代表同一个人、错了多少人时长、应该先复听哪一段。适合比较会议模型、复核客服录音标注、批量评估访谈数据。只接收区间与标签，不读取声音、不识别身份。
 
+## 直接核对多份 RTTM 标注
+
+假设一场会议有 5 秒参考语音，系统漏了开头 1 秒。只看这场会议，错误率为 20%。另一段录音没有人说话，系统却报告了 1 秒发言。把两份录音放在一起，正确的总错误率是 (1 + 1) / 5 = 40%。
+
+下面三个文件是可编辑的合成标注。进入 GitHub 仓库根目录，在 Bash 或 Zsh 中运行
+
+```sh
+moon run cmd/main -- --rttm "$(cat examples/reference.rttm)" "$(cat examples/hypothesis.rttm)" "$(cat examples/regions.uem)"
+```
+
+程序依次读取[人工标注](examples/reference.rttm)、[待测标注](examples/hypothesis.rttm)和[评估窗口](examples/regions.uem)的文本。查看 `recordings` 可以定位具体错误，`pooled.der` 为 0.4。静音段的 `der` 为 `null`，误报时长仍计入汇总。
+
+| 文件 | 解析口径 |
+| --- | --- |
+| RTTM | 仅接收十列 SPEAKER 行。第 2、3 列是文件和声道，第 4、5 列是开始秒和持续秒数，第 8 列是说话人标签。 |
+| UEM | 每行依次为文件、声道、开始秒和结束秒。重叠窗口取并集，允许只有窗口而没有任何发言的录音。 |
+
+文件和声道共同确定一个计分单元。按首次出现在 UEM 的顺序输出，各单元独立匹配标签。RTTM 中出现未声明的文件或声道会返回行号。支持空行、分号开头的注释、空格或制表符和 CRLF 换行。
+
+秒数使用非负十进制数，最多六位小数，转为整数微秒后计分。最大结束时间为 1,000,000 秒。该模式保留重叠语音，边界容差和复听合并间隔为零。需要自定义时可用下方 JSON 或库接口。命令行会传递标注文本，适合不含敏感信息的小文件，受系统参数长度限制。
+
 ## 检查一段自己的会议标注
 
 在 GitHub 仓库根目录执行以下命令。每次传入一段录音的 JSON 标注。第一条检查有插话的会议，第二条检查静音录音中的误报。
@@ -66,9 +87,11 @@ test {
 
 覆盖 600 组小矩阵全排列对比、1,200 组按单刻度枚举的三人录音、静音、重叠和非连续区间。设边界数为 E、说话人数上限为 K，排序 O(E log E)，最坏累积 O(EK²)，全局匹配 O(K³)。保留有错误的区间与标签，长录音宜按文件处理。
 
-本库直接消费内存中的区间，未实现音频模型或 RTTM 文件解析。
+核心库直接接收内存区间，仓库中的命令行示例负责解析标注文本。没有音频模型，也不读取原始录音。
 
 ## 参考范围与许可
+
+RTTM 和 UEM 字段顺序参考 [dscore 的格式说明](https://github.com/nryant/dscore#v-file-formats)（[BSD-2-Clause](https://github.com/nryant/dscore/blob/master/LICENSE)）。本示例单独按文件与声道分组，解析与汇总逻辑均由 MoonBit 实现，未引入该工具代码。
 
 [pyannote.metrics](https://github.com/pyannote/pyannote-metrics) 采用 [MIT 许可](https://github.com/pyannote/pyannote-metrics/blob/main/LICENSE)。本库参考其[说话人分段评估定义](https://pyannote.github.io/pyannote-metrics/reference.html)，并用它独立核对评分。turnscore 的 MoonBit 代码独立实现，采用 [Apache-2.0](LICENSE)，未移植或捆绑该项目的源码，运行时无需 Python。
 
