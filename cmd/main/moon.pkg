@@ -1,4 +1,6 @@
 import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
   "Rising1234Sun/turnscore",
 }
 

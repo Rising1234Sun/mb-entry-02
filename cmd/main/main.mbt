@@ -1,6 +1,35 @@
 ///|
-/// 同一场会议有短暂插话、一次换人延迟和最后的误报。
+/// Node 同时传入解释器和脚本名，其他目标只传入程序名。
+#cfg(target="js")
+const ArgStart : Int32 = 2
+
+///|
+#cfg(not(target="js"))
+const ArgStart : Int32 = 1
+
+///|
 fn main {
+  let args = @env.args()
+  if args.length() <= ArgStart {
+    return demo()
+  }
+  let answer = if args.length() == ArgStart + 1 {
+    score_recording(args[ArgStart])
+  } else {
+    Err("请传入一个 JSON 对象，用单引号包住整个参数")
+  }
+  match answer {
+    Ok(out) => println(out.stringify())
+    Err(message) => {
+      println(({ "error": Json(message) } : Json).stringify())
+      @env.exit(2)
+    }
+  }
+}
+
+///|
+/// 同一场会议有短暂插话、一次换人延迟和最后的误报。
+fn demo() -> Unit {
   let truth : Array[@turnscore.Turn] = [
     { speaker: "甲", start: 0L, stop: 6000L, },
     { speaker: "乙", start: 4000L, stop: 9000L, },
